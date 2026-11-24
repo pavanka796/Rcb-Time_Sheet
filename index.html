@@ -2037,13 +2037,13 @@ function migrateOldClientNames(){
   const names=clients.map(c=>c.name);
   const isOld=oldSets.some(set=>set.every(n=>names.includes(n)))&&clients.length<=3;
   if(!isOld)return;
-  const newNames=['Neeraj Borra','Hemanth K','Rahul Karri','Goutham Kumar','Pavan K'];
+  const newNames=['Neeraj Borra','Maruthi Manoj','Rahul Karri','Goutham Kumar','Pavan K'];
   const newColors=['#5b8ef0','#4caf7d','#a855f7','#e05c5c','#d4a843'];
   clients.forEach((c,i)=>{if(i<3)c.name=newNames[i];});
   for(let i=clients.length;i<5;i++){clients.push({id:'c'+(i+1),name:newNames[i],target:30,color:newColors[i]});}
   saveClients(clients);
 }
-function ensureDefaultClients(){if(getClients().length===0){saveClients([{id:'c1',name:'Neeraj Borra',target:30,color:'#5b8ef0'},{id:'c2',name:'Hemanth K',target:30,color:'#4caf7d'},{id:'c3',name:'Rahul Karri',target:30,color:'#a855f7'},{id:'c4',name:'Goutham Kumar',target:30,color:'#e05c5c'},{id:'c5',name:'Pavan K',target:30,color:'#d4a843'}]);}}
+function ensureDefaultClients(){if(getClients().length===0){saveClients([{id:'c1',name:'Neeraj Borra',target:30,color:'#5b8ef0'},{id:'c2',name:'Maruthi Manoj',target:30,color:'#4caf7d'},{id:'c3',name:'Rahul Karri',target:30,color:'#a855f7'},{id:'c4',name:'Goutham Kumar',target:30,color:'#e05c5c'},{id:'c5',name:'Pavan K',target:30,color:'#d4a843'}]);}}
 function todayStr(){return toISODate(Date.now());}
 function getLogsFor(empName,dateStr){return getAppLogs().filter(l=>l.employee===empName&&l.date===dateStr);}
 function getCountFor(empName,clientId,dateStr){const log=getAppLogs().find(l=>l.employee===empName&&l.clientId===clientId&&l.date===dateStr);return log?log.count:0;}
