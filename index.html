@@ -713,7 +713,7 @@ tbody tr:hover td{background:var(--panel2);}
       <div class="fg"><label class="fl" for="login-pass">Password</label>
         <input type="password" id="login-pass" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()"/></div>
       <button class="lbtn" onclick="doLogin()">Sign In &nbsp;→</button>
-      <div class="lhint">Admin: <strong>Ram (USA)</strong> &nbsp;·&nbsp; Manager: <b>Pavan</b></div>
+      <div class="lhint">Admin: <strong>Ram (USA)</strong> &nbsp;·&nbsp; Manager: <b>Pavan Bhaskar</b></div>
     </div>
   </div>
 </div>
@@ -1293,7 +1293,7 @@ let editingEntryId=null,calYear=new Date().getFullYear(),calMonth=new Date().get
 let onBreak=false;
 
 // ── STORAGE ──
-const getEmployees=()=>{try{return JSON.parse(localStorage.getItem('rcb_employees')||'["Lakshmi","Gopal Krishna","Pavan","Sahithya"]');}catch{return["Lakshmi","Gopal Krishna","Pavan","Sahithya"];}};
+const getEmployees=()=>{try{return JSON.parse(localStorage.getItem('rcb_employees')||'["Pavan Bhaskar","Sahithya","Gopal"]');}catch{return["Pavan Bhaskar","Sahithya","Gopal"];}};
 const saveEmployees=l=>localStorage.setItem('rcb_employees',JSON.stringify(l));
 const getRecords=()=>{try{return JSON.parse(localStorage.getItem('rcb_records')||'[]');}catch{return[];}};
 const saveRecords=r=>localStorage.setItem('rcb_records',JSON.stringify(r));
@@ -2066,29 +2066,39 @@ function migrateOldClientNames(){
   const names=clients.map(c=>c.name);
   const isOld=oldSets.some(set=>set.every(n=>names.includes(n)))&&clients.length<=3;
   if(!isOld)return;
-  const newNames=['Pavan K','Maruthi Manoj','Neeraj Borra'];
-  const newColors=['#d4a843','#4caf7d','#5b8ef0'];
+  const newNames=['Pavan K','Maruthi Manoj','Neeraj Borra','Haritha E'];
+  const newColors=['#d4a843','#4caf7d','#5b8ef0','#ec4899'];
   clients.forEach((c,i)=>{if(i<3)c.name=newNames[i];});
-  for(let i=clients.length;i<3;i++){clients.push({id:'c'+(i+1),name:newNames[i],target:30,color:newColors[i]});}
+  for(let i=clients.length;i<4;i++){clients.push({id:'c'+(i+1),name:newNames[i],target:30,color:newColors[i]});}
   saveClients(clients);
 }
 
 function migrateTeamChanges(){
+  // One-time update (flag stored so later admin changes are not overwritten)
+  const FLAG='rcb_team_mig_2027_2';
   try{
-    // Employees: Harshitha has left -> Gopal Krishna joins
-    const rawE=localStorage.getItem('rcb_employees');
-    if(rawE){
-      let emps=JSON.parse(rawE);
-      emps=emps.filter(n=>n!=='Harshitha');
-      if(!emps.some(n=>n.toLowerCase()==='gopal krishna'))emps.push('Gopal Krishna');
-      saveEmployees(emps);
-    }
-    // Clients: only Pavan K, Maruthi Manoj, Neeraj Borra (everyone else removed)
+    if(localStorage.getItem(FLAG))return;
+    // Login names: only Pavan Bhaskar, Sahithya, Gopal (+ Admin Ram). Rename old names in saved data so history is kept.
+    const ren={'Pavan':'Pavan Bhaskar','Gopal Krishna':'Gopal'};
+    const rn=n=>ren[n]||n;
+    const rawR=localStorage.getItem('rcb_records');
+    if(rawR){const r=JSON.parse(rawR);r.forEach(x=>{if(x&&x.employee)x.employee=rn(x.employee);});localStorage.setItem('rcb_records',JSON.stringify(r));}
+    const rawA=localStorage.getItem('rcb_applogs');
+    if(rawA){const r=JSON.parse(rawA);r.forEach(x=>{if(x&&x.employee)x.employee=rn(x.employee);});localStorage.setItem('rcb_applogs',JSON.stringify(r));}
+    const rawN=localStorage.getItem('rcb_net_log');
+    if(rawN){const r=JSON.parse(rawN);r.forEach(x=>{if(x&&x.emp)x.emp=rn(x.emp);});localStorage.setItem('rcb_net_log',JSON.stringify(r));}
+    ['rcb_state','rcb_leave_requests'].forEach(k=>{
+      const raw=localStorage.getItem(k);if(!raw)return;
+      const o=JSON.parse(raw);if(!o||Array.isArray(o)||typeof o!=='object')return;
+      Object.keys(ren).forEach(old=>{if(o[old]!==undefined){o[ren[old]]=o[old];delete o[old];}});
+      localStorage.setItem(k,JSON.stringify(o));
+    });
+    saveEmployees(['Pavan Bhaskar','Sahithya','Gopal']);
+    // Clients: only Pavan K, Maruthi Manoj, Neeraj Borra, Haritha E
+    const keep=[{n:'Pavan K',color:'#d4a843'},{n:'Maruthi Manoj',color:'#4caf7d'},{n:'Neeraj Borra',color:'#5b8ef0'},{n:'Haritha E',color:'#ec4899'}];
     const rawC=localStorage.getItem('rcb_clients');
     if(rawC){
-      const keep=[{n:'Pavan K',color:'#d4a843'},{n:'Maruthi Manoj',color:'#4caf7d'},{n:'Neeraj Borra',color:'#5b8ef0'}];
-      const old=JSON.parse(rawC);
-      const out=[];
+      const old=JSON.parse(rawC),out=[];
       keep.forEach(k=>{
         const ex=old.find(c=>c.name===k.n);
         if(ex)out.push(ex);
@@ -2096,9 +2106,10 @@ function migrateTeamChanges(){
       });
       saveClients(out);
     }
+    localStorage.setItem(FLAG,'1');
   }catch(e){console.warn('team migration skipped',e);}
 }
-function ensureDefaultClients(){if(getClients().length===0){saveClients([{id:'c1',name:'Pavan K',target:30,color:'#d4a843'},{id:'c2',name:'Maruthi Manoj',target:30,color:'#4caf7d'},{id:'c3',name:'Neeraj Borra',target:30,color:'#5b8ef0'}]);}}
+function ensureDefaultClients(){if(getClients().length===0){saveClients([{id:'c1',name:'Pavan K',target:30,color:'#d4a843'},{id:'c2',name:'Maruthi Manoj',target:30,color:'#4caf7d'},{id:'c3',name:'Neeraj Borra',target:30,color:'#5b8ef0'},{id:'c4',name:'Haritha E',target:30,color:'#ec4899'}]);}}
 function todayStr(){return toISODate(Date.now());}
 function getLogsFor(empName,dateStr){return getAppLogs().filter(l=>l.employee===empName&&l.date===dateStr);}
 function getCountFor(empName,clientId,dateStr){const log=getAppLogs().find(l=>l.employee===empName&&l.clientId===clientId&&l.date===dateStr);return log?log.count:0;}
@@ -3288,7 +3299,7 @@ window.addEventListener('resize',()=>{if(!isAdmin&&document.getElementById('rama
 <div class="modal-overlay" id="import-sync-modal">
   <div class="modal" style="max-width:460px;">
     <h3>📥 Import Employee Sync Code</h3>
-    <div class="modal-sub">Ask Lakshmi or Gopal Krishna to copy their sync code and send it on WhatsApp. Paste below — records merge with no duplicates.</div>
+    <div class="modal-sub">Ask Pavan Bhaskar or Gopal to copy their sync code and send it on WhatsApp. Paste below — records merge with no duplicates.</div>
     <div class="field-group">
       <div class="field-label">Paste sync code here</div>
       <textarea id="import-sync-input" style="width:100%;min-height:100px;font-family:'DM Mono',monospace;font-size:11px;word-break:break-all;resize:vertical;" placeholder="Paste the employee's sync code here..."></textarea>
